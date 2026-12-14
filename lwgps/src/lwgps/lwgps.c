@@ -43,6 +43,7 @@
 #define R2D(x)             FLT(FLT(x) * FLT(57.29577951308232)) /*!< Radians to degrees */
 #define EARTH_RADIUS       FLT(6371.0)                          /*!< Earth radius in units of kilometers */
 #define LWGPS_ARRAYSIZE(x) (sizeof(x) / sizeof((x)[0]))
+#define LWGPS_PACE(s, c)   (FLT(s) > FLT(0) ? FLT(FLT(c) / FLT(s)) : FLT(0)) /*!< Pace from speed `s` in knots */
 
 #if LWGPS_CFG_CRC
 #define CRC_ADD(_gh, ch) (_gh)->p.crc_calc ^= (uint8_t)(ch)
@@ -1006,7 +1007,9 @@ lwgps_distance_bearing(lwgps_float_t las, lwgps_float_t los, lwgps_float_t lae, 
  * \brief           Convert NMEA GPS speed (in knots = nautical mile per hour) to different speed format
  * \param[in]       sik: Speed in knots, received from GPS NMEA statement
  * \param[in]       ts: Target speed to convert to from knots
- * \return          Speed calculated from knots
+ * \return          Speed calculated from knots.
+ *                  Pace units (time per distance) are inversely proportional to speed
+ *                  and return `0` when speed is `0` (not moving)
  */
 lwgps_float_t
 lwgps_to_speed(lwgps_float_t sik, lwgps_speed_t ts) {
@@ -1019,12 +1022,12 @@ lwgps_to_speed(lwgps_float_t sik, lwgps_speed_t ts) {
         case LWGPS_SPEED_MPH: return FLT(sik * FLT(1.151));
         case LWGPS_SPEED_FPS: return FLT(sik * FLT(1.688));
         case LWGPS_SPEED_FPM: return FLT(sik * FLT(101.3));
-        case LWGPS_SPEED_MPK: return FLT(sik * FLT(32.4));
-        case LWGPS_SPEED_SPK: return FLT(sik * FLT(1944.0));
-        case LWGPS_SPEED_SP100M: return FLT(sik * FLT(194.4));
-        case LWGPS_SPEED_MIPM: return FLT(sik * FLT(52.14));
-        case LWGPS_SPEED_SPM: return FLT(sik * FLT(3128.0));
-        case LWGPS_SPEED_SP100Y: return FLT(sik * FLT(177.7));
+        case LWGPS_SPEED_MPK: return LWGPS_PACE(sik, 32.4);
+        case LWGPS_SPEED_SPK: return LWGPS_PACE(sik, 1944.0);
+        case LWGPS_SPEED_SP100M: return LWGPS_PACE(sik, 194.4);
+        case LWGPS_SPEED_MIPM: return LWGPS_PACE(sik, 52.14);
+        case LWGPS_SPEED_SPM: return LWGPS_PACE(sik, 3128.0);
+        case LWGPS_SPEED_SP100Y: return LWGPS_PACE(sik, 177.7);
         case LWGPS_SPEED_SMPH: return FLT(sik * FLT(1.0));
         default: return 0;
     }
