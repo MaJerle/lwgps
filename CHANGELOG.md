@@ -11,6 +11,7 @@
 - Any invalid statement in a `GSV`/`GSA` block, or any checksum failure while a block is in progress, aborts the whole block. Remaining statements of the block are ignored until a valid statement of another type arrives
 - `GSV` series sequence is verified: message numbers must follow `1..num_msgs` without gaps, with the same talker ID, total messages and satellites in view within the series. Block starting in the middle of a series is aborted
 - `GSV` with more satellites in view than its series can describe (`4` per message) is invalid
+- Fix `lwgps_to_speed` pace units (`LWGPS_SPEED_MPK`, `SPK`, `SP100M`, `MIPM`, `SPM`, `SP100Y`): they multiplied the speed instead of dividing by it. Pace is `0` when speed is `0`
 
 ## v2.4.1
 
