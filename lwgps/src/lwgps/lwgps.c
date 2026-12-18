@@ -197,6 +197,9 @@ prv_parse_lat_long(lwgps_t* ghandle) {
     lwgps_float_t llong, deg, min;
 
     llong = prv_parse_float_number(ghandle, NULL); /* Parse value as double */
+    if (llong > FLT(100000000) || llong < FLT(-100000000)) {
+        return FLT(0);
+    }
     deg = FLT((int)((int)llong / 100));            /* Get absolute degrees value, interested in integer part only */
     min = llong - (deg * FLT(100));                /* Get remaining part from full number, minutes */
     llong = deg + (min / FLT(60));                 /* Calculate latitude/longitude */
